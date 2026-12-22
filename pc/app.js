@@ -1085,10 +1085,22 @@ btnVerDocumentos.addEventListener("click", async () => {
       lista.className = "lista-ficheiros";
       const linha = document.createElement("div");
       linha.className = "ficheiro-historico";
-      const semImagem = document.createElement("div");
-      semImagem.className = "miniatura-wrap sem-imagem";
-      semImagem.textContent = "📎";
-      linha.appendChild(semImagem);
+      if (doc.miniatura) {
+        const btnMiniatura = document.createElement("button");
+        btnMiniatura.className = "miniatura-wrap";
+        btnMiniatura.setAttribute("aria-label", t("historico_toque_ampliar"));
+        const img = document.createElement("img");
+        img.src = doc.miniatura;
+        img.alt = "";
+        btnMiniatura.appendChild(img);
+        btnMiniatura.addEventListener("click", () => abrirVisualizadorMiniatura(doc.miniatura));
+        linha.appendChild(btnMiniatura);
+      } else {
+        const semImagem = document.createElement("div");
+        semImagem.className = "miniatura-wrap sem-imagem";
+        semImagem.textContent = "📎";
+        linha.appendChild(semImagem);
+      }
       const nomeEl = document.createElement("a");
       nomeEl.className = "nome-ficheiro";
       nomeEl.textContent = doc.nome_ficheiro;

@@ -285,6 +285,7 @@
     display:flex; align-items:center; justify-content:center; gap:8px;
   }
   button:active{transform:scale(.985);}
+  .icone-botao{width:19px; height:19px; flex-shrink:0;}
   .btn-principal{background:var(--gold); color:var(--navy-900); flex:1;}
   .btn-principal:hover{background:var(--gold-light);}
   .btn-secundario{background:var(--navy-700); color:var(--white);}
@@ -344,8 +345,14 @@
     <input type="file" id="input-ficheiros" multiple accept=".pdf,image/*" class="oculto">
     <button class="btn-secundario btn-full oculto" id="btn-instalar" data-i18n="btn_instalar">📌 Instalar no ambiente de trabalho</button>
     <p class="nota" id="nota-instalar-manual" data-i18n="nota_instalar_manual">Para instalar no ambiente de trabalho: no Chrome/Edge, clica no ícone de instalar (⊕ ou uma seta) do lado direito da barra de endereço.</p>
-    <button class="btn-secundario btn-full oculto" id="btn-ver-historico" data-i18n="btn_ver_historico">📋 Ver os meus envios</button>
-    <button class="btn-secundario btn-full oculto" id="btn-ver-documentos" data-i18n="btn_ver_documentos">📄 Os meus documentos</button>
+    <button class="btn-secundario btn-full oculto" id="btn-ver-historico">
+      <svg class="icone-botao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>
+      <span data-i18n="btn_ver_historico">Ver os meus envios</span>
+    </button>
+    <button class="btn-secundario btn-full oculto" id="btn-ver-documentos">
+      <svg class="icone-botao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6l5 5v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/></svg>
+      <span data-i18n="btn_ver_documentos">Os meus documentos</span>
+    </button>
   </section>
 
   <!-- TELA: Histórico (só aparece com um link pessoal -- ver app.js) -->

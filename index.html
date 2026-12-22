@@ -161,8 +161,10 @@
     color:var(--gold); font-weight:700; font-size:14px;
     border-radius:12px; padding:12px 18px; width:100%;
     margin-top:2px;
+    display:flex; align-items:center; justify-content:center; gap:9px;
   }
   .btn-instalar:active{background:var(--navy-800);}
+  .icone-botao{width:19px; height:19px; flex-shrink:0;}
   .nota-instalar-ios{
     font-size:12.5px; color:var(--muted); line-height:1.5;
     padding:0 8px; margin:0;
@@ -489,8 +491,14 @@
     <input type="file" id="input-galeria" accept="image/*" multiple hidden>
     <button class="btn-instalar oculto" id="btn-instalar" data-i18n="btn_instalar">📌 Fixar app no ecrã principal</button>
     <p class="nota-instalar-ios oculto" id="nota-instalar-ios" data-i18n-html="nota_instalar_ios_html">Para fixares no ecrã principal: toca em <strong>Partilhar</strong> (⬆) e depois em <strong>"Adicionar ao Ecrã Principal"</strong>.</p>
-    <button class="btn-instalar oculto" id="btn-ver-historico" data-i18n="btn_ver_historico">📋 Ver os meus envios</button>
-    <button class="btn-instalar oculto" id="btn-ver-documentos" data-i18n="btn_ver_documentos">📄 Os meus documentos</button>
+    <button class="btn-instalar oculto" id="btn-ver-historico">
+      <svg class="icone-botao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2Z"/></svg>
+      <span data-i18n="btn_ver_historico">Ver os meus envios</span>
+    </button>
+    <button class="btn-instalar oculto" id="btn-ver-documentos">
+      <svg class="icone-botao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6l5 5v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/></svg>
+      <span data-i18n="btn_ver_documentos">Os meus documentos</span>
+    </button>
   </section>
 
   <!-- TELA: Histórico (só aparece com um link pessoal -- ver app.js) -->
