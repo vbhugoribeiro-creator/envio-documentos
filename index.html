@@ -294,6 +294,27 @@
   .ficheiro-historico .nome-ficheiro{font-size:13.5px; font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   a.nome-ficheiro{color:inherit; text-decoration:underline;}
 
+  /* --- Pastas por tipo em "Os meus documentos" (2026-12-23, pedido
+     explícito do utilizador) -- abrem/fecham ao tocar; só os tipos
+     reconhecidos (ver I18N_PASTA_POR_TIPO em app.js) ficam numa pasta,
+     os avulsos continuam soltos na lista, como antes. */
+  .pasta-documentos{background:var(--navy-800); border-radius:13px; overflow:hidden;}
+  .pasta-cabecalho{
+    width:100%; display:flex; align-items:center; gap:10px;
+    background:none; border:none; padding:13px 14px; color:var(--white);
+    text-align:left;
+  }
+  .icone-pasta{width:20px; height:20px; flex-shrink:0; color:var(--gold);}
+  .pasta-nome{font-size:13.5px; font-weight:700; flex:1; min-width:0;}
+  .pasta-contagem{
+    font-size:11.5px; font-weight:700; color:var(--muted);
+    background:var(--navy-700); border-radius:999px; padding:2px 8px;
+  }
+  .icone-seta-pasta{width:16px; height:16px; flex-shrink:0; color:var(--muted); transition:transform .15s;}
+  .pasta-documentos.pasta-aberta .icone-seta-pasta{transform:rotate(90deg);}
+  .pasta-conteudo{display:flex; flex-direction:column; gap:8px; padding:0 10px 10px;}
+  .pasta-conteudo .item-historico{background:var(--navy-700);}
+
   /* --- Visualizador de miniatura (zoom) -- toca na miniatura em
      "Ver os meus envios" para ver maior; o zoom em si é o pinch nativo
      do browser (o viewport desta app não desativa o scaling), por isso

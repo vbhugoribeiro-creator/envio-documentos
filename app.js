@@ -1437,6 +1437,166 @@ if (tokenCliente) {
   btnVerDocumentos.classList.remove("oculto");
 }
 
+// Pastas por tipo (2026-12-23, pedido explícito do utilizador): "as
+// diferentes guias ficariam nas respetivas pastas, tal como o RCBE ou
+// os futuros documentos que venhamos a colocar disponíveis, só os que
+// são avulso ficariam sem pasta". A chave é doc.tipo_documento (ver
+// contaclick_pedidos.py/aba_partilhar_documentos_mixin.py -- só vem
+// preenchido quando o GaveConta sabe o tipo com confiança; None/
+// desconhecido fica "avulso", listado direto, sem pasta). Reaproveita
+// as mesmas chaves i18n já usadas no ecrã "Pedir um documento", nunca
+// duplica o texto.
+const I18N_PASTA_POR_TIPO = {
+  GUIA_AT_IRS: "pedir_doc_tipo_irs",
+  GUIA_AT_IVA: "pedir_doc_tipo_iva",
+  GUIA_SS_TSU: "pedir_doc_tipo_ss",
+  RCBE: "pedir_doc_tipo_rcbe",
+};
+
+function criarItemDocumento(doc) {
+  const item = document.createElement("div");
+  item.className = "item-historico";
+
+  // Apagar da lista (2026-12-22, pedido explícito do utilizador) --
+  // mesmo princípio do histórico de envios acima: nunca apaga a sério
+  // do lado do escritório, só esconde da PRÓPRIA lista deste cliente
+  // -- ver /documentos/esconder em contaclick-worker/src/index.js.
+  const cabecalho = document.createElement("div");
+  cabecalho.className = "cabecalho-item-historico";
+  const btnApagar = document.createElement("button");
+  btnApagar.className = "btn-apagar-historico";
+  btnApagar.setAttribute("aria-label", t("documentos_apagar"));
+  btnApagar.textContent = "🗑";
+  btnApagar.addEventListener("click", async () => {
+    if (!confirm(t("documentos_confirmar_apagar"))) return;
+    btnApagar.disabled = true;
+    try {
+      const resposta = await fetch(`${WORKER_BASE_URL}/documentos/esconder`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: tokenCliente, id: doc.id }),
+      });
+      if (resposta.ok) {
+        removerItemDocumento(item);
+      } else {
+        btnApagar.disabled = false;
+      }
+    } catch (e) {
+      console.error("Falha a esconder documento:", e);
+      btnApagar.disabled = false;
+    }
+  });
+  cabecalho.appendChild(btnApagar);
+  item.appendChild(cabecalho);
+
+  const lista = document.createElement("div");
+  lista.className = "lista-ficheiros";
+  const linha = document.createElement("div");
+  linha.className = "ficheiro-historico";
+  if (doc.miniatura) {
+    const btnMiniatura = document.createElement("button");
+    btnMiniatura.className = "miniatura-wrap";
+    btnMiniatura.setAttribute("aria-label", t("historico_toque_ampliar"));
+    const img = document.createElement("img");
+    img.src = doc.miniatura;
+    img.alt = "";
+    btnMiniatura.appendChild(img);
+    btnMiniatura.addEventListener("click", () => abrirVisualizadorMiniatura(doc.miniatura));
+    linha.appendChild(btnMiniatura);
+  } else {
+    const semImagem = document.createElement("div");
+    semImagem.className = "miniatura-wrap sem-imagem";
+    semImagem.textContent = "PDF";
+    linha.appendChild(semImagem);
+  }
+  const nomeEl = document.createElement("a");
+  nomeEl.className = "nome-ficheiro";
+  nomeEl.textContent = doc.nome_ficheiro;
+  nomeEl.href = `${WORKER_BASE_URL}/documentos/descarregar?token=${encodeURIComponent(tokenCliente)}&id=${doc.id}`;
+  linha.appendChild(nomeEl);
+  lista.appendChild(linha);
+  item.appendChild(lista);
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  const data = new Date(doc.publicado_em).toLocaleString(idioma === "en" ? "en-GB" : "pt-PT");
+  meta.textContent = t("documentos_item_meta", {
+    tamanho: formatarTamanhoHistorico(doc.tamanho_bytes),
+    data,
+  });
+  item.appendChild(meta);
+
+  return item;
+}
+
+function removerItemDocumento(item) {
+  const pastaConteudo = item.closest(".pasta-conteudo");
+  item.remove();
+  if (pastaConteudo && !pastaConteudo.children.length) {
+    const pasta = pastaConteudo.closest(".pasta-documentos");
+    if (pasta) pasta.remove();
+  }
+  if (!listaDocumentos.querySelector(".item-historico")) {
+    documentosVazio.classList.remove("oculto");
+  }
+}
+
+function criarPastaDocumentos(chaveI18n, docsDoTipo) {
+  const pasta = document.createElement("div");
+  pasta.className = "pasta-documentos";
+
+  const cabecalho = document.createElement("button");
+  cabecalho.className = "pasta-cabecalho";
+
+  const iconePasta = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  iconePasta.setAttribute("class", "icone-pasta");
+  iconePasta.setAttribute("viewBox", "0 0 24 24");
+  iconePasta.setAttribute("fill", "none");
+  iconePasta.setAttribute("stroke", "currentColor");
+  iconePasta.setAttribute("stroke-width", "1.8");
+  iconePasta.setAttribute("stroke-linecap", "round");
+  iconePasta.setAttribute("stroke-linejoin", "round");
+  iconePasta.setAttribute("aria-hidden", "true");
+  const caminhoPasta = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  caminhoPasta.setAttribute("d", "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z");
+  iconePasta.appendChild(caminhoPasta);
+
+  const nomePasta = document.createElement("span");
+  nomePasta.className = "pasta-nome";
+  nomePasta.textContent = t(chaveI18n);
+
+  const contagemPasta = document.createElement("span");
+  contagemPasta.className = "pasta-contagem";
+  contagemPasta.textContent = String(docsDoTipo.length);
+
+  const setaPasta = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  setaPasta.setAttribute("class", "icone-seta-pasta");
+  setaPasta.setAttribute("viewBox", "0 0 24 24");
+  setaPasta.setAttribute("fill", "none");
+  setaPasta.setAttribute("stroke", "currentColor");
+  setaPasta.setAttribute("stroke-width", "1.8");
+  setaPasta.setAttribute("stroke-linecap", "round");
+  setaPasta.setAttribute("stroke-linejoin", "round");
+  setaPasta.setAttribute("aria-hidden", "true");
+  const caminhoSeta = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  caminhoSeta.setAttribute("d", "m9 6 6 6-6 6");
+  setaPasta.appendChild(caminhoSeta);
+
+  cabecalho.append(iconePasta, nomePasta, contagemPasta, setaPasta);
+
+  const conteudo = document.createElement("div");
+  conteudo.className = "pasta-conteudo oculto";
+  docsDoTipo.forEach((doc) => conteudo.appendChild(criarItemDocumento(doc)));
+
+  cabecalho.addEventListener("click", () => {
+    conteudo.classList.toggle("oculto");
+    pasta.classList.toggle("pasta-aberta");
+  });
+
+  pasta.append(cabecalho, conteudo);
+  return pasta;
+}
+
 btnVerDocumentos.addEventListener("click", async () => {
   mostrarTela("documentos");
   listaDocumentos.innerHTML = "";
@@ -1449,80 +1609,23 @@ btnVerDocumentos.addEventListener("click", async () => {
       documentosVazio.classList.remove("oculto");
       return;
     }
+
+    // Avulsos (sem tipo reconhecido) ficam listados diretamente, sem
+    // pasta; os restantes agrupam-se por tipo, uma pasta por tipo, na
+    // ordem em que aparecem (o mais recente de cada tipo primeiro, já
+    // que `docs` vem ordenado por publicado_em DESC do Worker).
+    const porTipo = new Map();
     docs.forEach((doc) => {
-      const item = document.createElement("div");
-      item.className = "item-historico";
-
-      // Apagar da lista (2026-12-22, pedido explícito do utilizador) --
-      // mesmo princípio do histórico de envios acima: nunca apaga a sério
-      // do lado do escritório, só esconde da PRÓPRIA lista deste cliente
-      // -- ver /documentos/esconder em contaclick-worker/src/index.js.
-      const cabecalho = document.createElement("div");
-      cabecalho.className = "cabecalho-item-historico";
-      const btnApagar = document.createElement("button");
-      btnApagar.className = "btn-apagar-historico";
-      btnApagar.setAttribute("aria-label", t("documentos_apagar"));
-      btnApagar.textContent = "🗑";
-      btnApagar.addEventListener("click", async () => {
-        if (!confirm(t("documentos_confirmar_apagar"))) return;
-        btnApagar.disabled = true;
-        try {
-          const resposta = await fetch(`${WORKER_BASE_URL}/documentos/esconder`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token: tokenCliente, id: doc.id }),
-          });
-          if (resposta.ok) {
-            item.remove();
-            if (!listaDocumentos.children.length) documentosVazio.classList.remove("oculto");
-          } else {
-            btnApagar.disabled = false;
-          }
-        } catch (e) {
-          console.error("Falha a esconder documento:", e);
-          btnApagar.disabled = false;
-        }
-      });
-      cabecalho.appendChild(btnApagar);
-      item.appendChild(cabecalho);
-
-      const lista = document.createElement("div");
-      lista.className = "lista-ficheiros";
-      const linha = document.createElement("div");
-      linha.className = "ficheiro-historico";
-      if (doc.miniatura) {
-        const btnMiniatura = document.createElement("button");
-        btnMiniatura.className = "miniatura-wrap";
-        btnMiniatura.setAttribute("aria-label", t("historico_toque_ampliar"));
-        const img = document.createElement("img");
-        img.src = doc.miniatura;
-        img.alt = "";
-        btnMiniatura.appendChild(img);
-        btnMiniatura.addEventListener("click", () => abrirVisualizadorMiniatura(doc.miniatura));
-        linha.appendChild(btnMiniatura);
-      } else {
-        const semImagem = document.createElement("div");
-        semImagem.className = "miniatura-wrap sem-imagem";
-        semImagem.textContent = "PDF";
-        linha.appendChild(semImagem);
+      const chaveI18n = doc.tipo_documento && I18N_PASTA_POR_TIPO[doc.tipo_documento];
+      if (!chaveI18n) {
+        listaDocumentos.appendChild(criarItemDocumento(doc));
+        return;
       }
-      const nomeEl = document.createElement("a");
-      nomeEl.className = "nome-ficheiro";
-      nomeEl.textContent = doc.nome_ficheiro;
-      nomeEl.href = `${WORKER_BASE_URL}/documentos/descarregar?token=${encodeURIComponent(tokenCliente)}&id=${doc.id}`;
-      linha.appendChild(nomeEl);
-      lista.appendChild(linha);
-      item.appendChild(lista);
-
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      const data = new Date(doc.publicado_em).toLocaleString(idioma === "en" ? "en-GB" : "pt-PT");
-      meta.textContent = t("documentos_item_meta", {
-        tamanho: formatarTamanhoHistorico(doc.tamanho_bytes),
-        data,
-      });
-      item.appendChild(meta);
-      listaDocumentos.appendChild(item);
+      if (!porTipo.has(doc.tipo_documento)) porTipo.set(doc.tipo_documento, []);
+      porTipo.get(doc.tipo_documento).push(doc);
+    });
+    porTipo.forEach((docsDoTipo, tipo) => {
+      listaDocumentos.appendChild(criarPastaDocumentos(I18N_PASTA_POR_TIPO[tipo], docsDoTipo));
     });
   } catch (e) {
     console.error("Falha a carregar os documentos:", e);
