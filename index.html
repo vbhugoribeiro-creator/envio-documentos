@@ -236,9 +236,14 @@
   #tela-lote h1{font-size:18px; margin:0; font-weight:700; text-align:center;}
   .lista-lote{display:flex; flex-direction:column; gap:10px;}
 
-  /* --- Histórico --- */
-  #tela-historico{gap:12px; padding-top:16px; overflow-y:auto;}
-  #tela-historico h1{font-size:18px; margin:0 0 4px; font-weight:700; text-align:center;}
+  /* --- Histórico / Documentos: só a lista tem scroll, o título e o
+     botão "Voltar" ficam sempre visíveis -- antes o ecrã inteiro é que
+     tinha overflow-y:auto, obrigando a descer até ao fim de listas
+     compridas só para chegar ao "Voltar". Reportado pelo utilizador em
+     uso real, 2026-12-22. */
+  #tela-historico, #tela-documentos{gap:12px; padding-top:16px;}
+  #tela-historico .lista-lote, #tela-documentos .lista-lote{flex:1; min-height:0; overflow-y:auto;}
+  #tela-historico h1, #tela-documentos h1{font-size:18px; margin:0 0 4px; font-weight:700; text-align:center;}
   .item-historico{
     background:var(--navy-800); border-radius:13px; padding:12px 14px;
     display:flex; flex-direction:column; gap:2px;
