@@ -295,6 +295,7 @@ const telas = {
   erro: document.getElementById("tela-erro"),
   historico: document.getElementById("tela-historico"),
   documentos: document.getElementById("tela-documentos"),
+  "pedir-documento": document.getElementById("tela-pedir-documento"),
 };
 
 const video = document.getElementById("video");
@@ -1497,6 +1498,72 @@ btnVerDocumentos.addEventListener("click", async () => {
 });
 
 btnDocumentosVoltar.addEventListener("click", () => mostrarTela("inicio"));
+
+// ---------------------------------------------------------------------
+// Pedir um documento (2026-12-22) -- sentido ainda mais invertido: o
+// cliente escolhe um tipo (Guia IRS/IVA/SS) e como o quer receber, o
+// GaveConta encontra e publica sozinho em segundo plano (ver
+// contaclick_pedidos.py), sem nenhuma ação do escritório. Esta tela tem
+// 3 sub-blocos que se mostram/escondem em sequência (tipo -> entrega ->
+// confirmado), nunca 3 telas separadas -- mais simples de reiniciar
+// sempre que a tela é aberta de novo.
+// ---------------------------------------------------------------------
+const btnPedirDocumento = document.getElementById("btn-pedir-documento");
+const pedirDocPassoTipo = document.getElementById("pedir-doc-passo-tipo");
+const pedirDocPassoEntrega = document.getElementById("pedir-doc-passo-entrega");
+const pedirDocPassoConfirmado = document.getElementById("pedir-doc-passo-confirmado");
+const pedirDocErro = document.getElementById("pedir-doc-erro");
+const btnPedirDocVoltar = document.getElementById("btn-pedir-doc-voltar");
+const btnPedirDocVerDocumentos = document.getElementById("btn-pedir-doc-ver-documentos");
+
+if (tokenCliente) {
+  btnPedirDocumento.classList.remove("oculto");
+}
+
+let tipoDocumentoEscolhido = null;
+
+function reiniciarTelaPedirDocumento() {
+  tipoDocumentoEscolhido = null;
+  pedirDocPassoTipo.classList.remove("oculto");
+  pedirDocPassoEntrega.classList.add("oculto");
+  pedirDocPassoConfirmado.classList.add("oculto");
+  pedirDocErro.classList.add("oculto");
+}
+
+btnPedirDocumento.addEventListener("click", () => {
+  reiniciarTelaPedirDocumento();
+  mostrarTela("pedir-documento");
+});
+
+document.querySelectorAll(".btn-pedir-tipo").forEach((botao) => {
+  botao.addEventListener("click", () => {
+    tipoDocumentoEscolhido = botao.dataset.tipo;
+    pedirDocPassoTipo.classList.add("oculto");
+    pedirDocPassoEntrega.classList.remove("oculto");
+  });
+});
+
+async function enviarPedidoDocumento(comEmail) {
+  pedirDocErro.classList.add("oculto");
+  try {
+    const resposta = await fetch(`${WORKER_BASE_URL}/pedir-documento`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: tokenCliente, tipo_documento: tipoDocumentoEscolhido, enviar_email: comEmail }),
+    });
+    if (!resposta.ok) throw new Error("resposta não ok");
+    pedirDocPassoEntrega.classList.add("oculto");
+    pedirDocPassoConfirmado.classList.remove("oculto");
+  } catch (e) {
+    console.error("Falha a enviar pedido de documento:", e);
+    pedirDocErro.classList.remove("oculto");
+  }
+}
+
+document.getElementById("btn-pedir-so-contaclick").addEventListener("click", () => enviarPedidoDocumento(false));
+document.getElementById("btn-pedir-contaclick-email").addEventListener("click", () => enviarPedidoDocumento(true));
+btnPedirDocVerDocumentos.addEventListener("click", () => btnVerDocumentos.click());
+btnPedirDocVoltar.addEventListener("click", () => mostrarTela("inicio"));
 
 // ---------------------------------------------------------------------
 // Visualizador de miniatura (zoom) -- ver nota no CSS (visualizador-

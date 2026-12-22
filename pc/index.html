@@ -141,6 +141,12 @@
     background:var(--navy-800); border-top:1px solid var(--navy-700);
     padding-top:10px; margin-bottom:-2px;
   }
+  /* --- Pedir um documento --- */
+  #tela-pedir-documento{gap:10px; padding:18px 0 10px;}
+  #tela-pedir-documento h1{font-size:19px; margin:0 0 4px; font-weight:700; text-align:center;}
+  #pedir-doc-passo-tipo, #pedir-doc-passo-entrega, #pedir-doc-passo-confirmado{
+    display:flex; flex-direction:column; gap:10px;
+  }
   .item-historico{
     background:var(--navy-800); border-radius:13px; padding:12px 14px;
     display:flex; flex-direction:column; gap:2px;
@@ -358,6 +364,10 @@
       <svg class="icone-botao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6l5 5v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v6h6"/></svg>
       <span data-i18n="btn_ver_documentos">Os meus documentos</span>
     </button>
+    <button class="btn-secundario btn-full oculto" id="btn-pedir-documento">
+      <svg class="icone-botao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span data-i18n="btn_pedir_documento">Pedir um documento</span>
+    </button>
   </section>
 
   <!-- TELA: Histórico (só aparece com um link pessoal -- ver app.js) -->
@@ -375,6 +385,34 @@
     <div class="lista-lote" id="lista-documentos"></div>
     <p class="nota oculto" id="documentos-vazio" data-i18n="documentos_vazio">Ainda não há nenhum documento disponível para ti.</p>
     <button class="btn-secundario btn-full" id="btn-documentos-voltar" data-i18n="btn_voltar">« Voltar</button>
+  </section>
+
+  <!-- TELA: Pedir um documento (só aparece com um link pessoal -- ver
+       app.js) -->
+  <section id="tela-pedir-documento" class="tela">
+    <h1 data-i18n="pedir_doc_titulo">Pedir um documento</h1>
+
+    <div id="pedir-doc-passo-tipo">
+      <p class="nota" data-i18n="pedir_doc_escolher_tipo">Que documento precisas?</p>
+      <button class="btn-secundario btn-full btn-pedir-tipo" data-tipo="GUIA_AT_IRS" data-i18n="pedir_doc_tipo_irs">Guia de Pagamento de IRS</button>
+      <button class="btn-secundario btn-full btn-pedir-tipo" data-tipo="GUIA_AT_IVA" data-i18n="pedir_doc_tipo_iva">Guia de Pagamento de IVA</button>
+      <button class="btn-secundario btn-full btn-pedir-tipo" data-tipo="GUIA_SS_TSU" data-i18n="pedir_doc_tipo_ss">Guia de Pagamento da Segurança Social</button>
+    </div>
+
+    <div id="pedir-doc-passo-entrega" class="oculto">
+      <p class="nota" data-i18n="pedir_doc_escolher_entrega">Como queres receber?</p>
+      <button class="btn-principal btn-full" id="btn-pedir-so-contaclick" data-i18n="pedir_doc_so_contaclick">Só aqui no ContaClick</button>
+      <button class="btn-secundario btn-full" id="btn-pedir-contaclick-email" data-i18n="pedir_doc_contaclick_email">Aqui e também por email</button>
+    </div>
+
+    <div id="pedir-doc-passo-confirmado" class="oculto">
+      <p class="nota" data-i18n="pedir_doc_confirmado">Pedido recebido — pode demorar alguns minutos a ficar disponível.</p>
+      <button class="btn-secundario btn-full" id="btn-pedir-doc-ver-documentos" data-i18n="btn_ver_documentos">Os meus documentos</button>
+    </div>
+
+    <p class="nota oculto" id="pedir-doc-erro" data-i18n="pedir_doc_erro">Não foi possível enviar o pedido. Tenta novamente.</p>
+
+    <button class="btn-secundario btn-full" id="btn-pedir-doc-voltar" data-i18n="btn_voltar">« Voltar</button>
   </section>
 
   <!-- TELA: Lote -->
