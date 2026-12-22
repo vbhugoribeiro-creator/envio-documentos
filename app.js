@@ -1453,6 +1453,39 @@ btnVerDocumentos.addEventListener("click", async () => {
       const item = document.createElement("div");
       item.className = "item-historico";
 
+      // Apagar da lista (2026-12-22, pedido explícito do utilizador) --
+      // mesmo princípio do histórico de envios acima: nunca apaga a sério
+      // do lado do escritório, só esconde da PRÓPRIA lista deste cliente
+      // -- ver /documentos/esconder em contaclick-worker/src/index.js.
+      const cabecalho = document.createElement("div");
+      cabecalho.className = "cabecalho-item-historico";
+      const btnApagar = document.createElement("button");
+      btnApagar.className = "btn-apagar-historico";
+      btnApagar.setAttribute("aria-label", t("documentos_apagar"));
+      btnApagar.textContent = "🗑";
+      btnApagar.addEventListener("click", async () => {
+        if (!confirm(t("documentos_confirmar_apagar"))) return;
+        btnApagar.disabled = true;
+        try {
+          const resposta = await fetch(`${WORKER_BASE_URL}/documentos/esconder`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: tokenCliente, id: doc.id }),
+          });
+          if (resposta.ok) {
+            item.remove();
+            if (!listaDocumentos.children.length) documentosVazio.classList.remove("oculto");
+          } else {
+            btnApagar.disabled = false;
+          }
+        } catch (e) {
+          console.error("Falha a esconder documento:", e);
+          btnApagar.disabled = false;
+        }
+      });
+      cabecalho.appendChild(btnApagar);
+      item.appendChild(cabecalho);
+
       const lista = document.createElement("div");
       lista.className = "lista-ficheiros";
       const linha = document.createElement("div");
