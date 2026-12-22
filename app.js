@@ -294,6 +294,7 @@ const telas = {
   concluido: document.getElementById("tela-concluido"),
   erro: document.getElementById("tela-erro"),
   historico: document.getElementById("tela-historico"),
+  documentos: document.getElementById("tela-documentos"),
 };
 
 const video = document.getElementById("video");
@@ -1416,6 +1417,74 @@ btnVerHistorico.addEventListener("click", async () => {
 });
 
 btnHistoricoVoltar.addEventListener("click", () => mostrarTela("inicio"));
+
+// ---------------------------------------------------------------------
+// Documentos publicados pelo escritório (2026-12-22) -- sentido inverso
+// do envio normal: o escritório escolhe documentos (certidão de não
+// dívida, guia de pagamento...) no GaveConta e publica-os aqui, lidos
+// diretamente do Worker (ver contaclick-worker/src/index.js, /documentos
+// e /documentos/descarregar). Mesmo padrão de visibilidade/estrutura do
+// histórico de envios acima, nunca duplicado -- só o sentido dos dados
+// é que é diferente.
+// ---------------------------------------------------------------------
+const btnVerDocumentos = document.getElementById("btn-ver-documentos");
+const listaDocumentos = document.getElementById("lista-documentos");
+const documentosVazio = document.getElementById("documentos-vazio");
+const btnDocumentosVoltar = document.getElementById("btn-documentos-voltar");
+
+if (tokenCliente) {
+  btnVerDocumentos.classList.remove("oculto");
+}
+
+btnVerDocumentos.addEventListener("click", async () => {
+  mostrarTela("documentos");
+  listaDocumentos.innerHTML = "";
+  documentosVazio.classList.add("oculto");
+  try {
+    const resposta = await fetch(`${WORKER_BASE_URL}/documentos?token=${encodeURIComponent(tokenCliente)}`);
+    const dados = await resposta.json();
+    const docs = dados.documentos || [];
+    if (docs.length === 0) {
+      documentosVazio.classList.remove("oculto");
+      return;
+    }
+    docs.forEach((doc) => {
+      const item = document.createElement("div");
+      item.className = "item-historico";
+
+      const lista = document.createElement("div");
+      lista.className = "lista-ficheiros";
+      const linha = document.createElement("div");
+      linha.className = "ficheiro-historico";
+      const semImagem = document.createElement("div");
+      semImagem.className = "miniatura-wrap sem-imagem";
+      semImagem.textContent = "PDF";
+      linha.appendChild(semImagem);
+      const nomeEl = document.createElement("a");
+      nomeEl.className = "nome-ficheiro";
+      nomeEl.textContent = doc.nome_ficheiro;
+      nomeEl.href = `${WORKER_BASE_URL}/documentos/descarregar?token=${encodeURIComponent(tokenCliente)}&id=${doc.id}`;
+      linha.appendChild(nomeEl);
+      lista.appendChild(linha);
+      item.appendChild(lista);
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const data = new Date(doc.publicado_em).toLocaleString(idioma === "en" ? "en-GB" : "pt-PT");
+      meta.textContent = t("documentos_item_meta", {
+        tamanho: formatarTamanhoHistorico(doc.tamanho_bytes),
+        data,
+      });
+      item.appendChild(meta);
+      listaDocumentos.appendChild(item);
+    });
+  } catch (e) {
+    console.error("Falha a carregar os documentos:", e);
+    documentosVazio.classList.remove("oculto");
+  }
+});
+
+btnDocumentosVoltar.addEventListener("click", () => mostrarTela("inicio"));
 
 // ---------------------------------------------------------------------
 // Visualizador de miniatura (zoom) -- ver nota no CSS (visualizador-

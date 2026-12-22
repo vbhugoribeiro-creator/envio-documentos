@@ -263,6 +263,7 @@
     font-size:10px; font-weight:700; color:var(--muted); cursor:default;
   }
   .ficheiro-historico .nome-ficheiro{font-size:13.5px; font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  a.nome-ficheiro{color:inherit; text-decoration:underline;}
 
   /* --- Visualizador de miniatura (zoom) -- toca na miniatura em
      "Ver os meus envios" para ver maior; o zoom em si é o pinch nativo
@@ -484,6 +485,7 @@
     <button class="btn-instalar oculto" id="btn-instalar" data-i18n="btn_instalar">📌 Fixar app no ecrã principal</button>
     <p class="nota-instalar-ios oculto" id="nota-instalar-ios" data-i18n-html="nota_instalar_ios_html">Para fixares no ecrã principal: toca em <strong>Partilhar</strong> (⬆) e depois em <strong>"Adicionar ao Ecrã Principal"</strong>.</p>
     <button class="btn-instalar oculto" id="btn-ver-historico" data-i18n="btn_ver_historico">📋 Ver os meus envios</button>
+    <button class="btn-instalar oculto" id="btn-ver-documentos" data-i18n="btn_ver_documentos">📄 Os meus documentos</button>
   </section>
 
   <!-- TELA: Histórico (só aparece com um link pessoal -- ver app.js) -->
@@ -492,6 +494,15 @@
     <div class="lista-lote" id="lista-historico"></div>
     <p class="texto-confirmar oculto" id="historico-vazio" data-i18n="historico_vazio">Ainda não enviaste nenhum documento por este link.</p>
     <button class="btn-secundario btn-full" id="btn-historico-voltar" data-i18n="btn_voltar">« Voltar</button>
+  </section>
+
+  <!-- TELA: Documentos publicados pelo escritório (só aparece com um link
+       pessoal -- ver app.js) -->
+  <section id="tela-documentos" class="tela">
+    <h1 data-i18n="documentos_titulo">Os teus documentos</h1>
+    <div class="lista-lote" id="lista-documentos"></div>
+    <p class="texto-confirmar oculto" id="documentos-vazio" data-i18n="documentos_vazio">Ainda não há nenhum documento disponível para ti.</p>
+    <button class="btn-secundario btn-full" id="btn-documentos-voltar" data-i18n="btn_voltar">« Voltar</button>
   </section>
 
   <!-- TELA: Câmara (reaproveitada para os 2 passos -- ver app.js, etapaAtual) -->

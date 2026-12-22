@@ -155,6 +155,7 @@
     font-size:10px; font-weight:700; color:var(--muted); cursor:default;
   }
   .ficheiro-historico .nome-ficheiro{font-size:13.5px; font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  a.nome-ficheiro{color:inherit; text-decoration:underline;}
 
   /* --- Visualizador de miniatura (zoom) -- mesma ideia da app do
      telemóvel: clicar na miniatura abre maior; o zoom em si fica a
@@ -339,6 +340,7 @@
     <button class="btn-secundario btn-full oculto" id="btn-instalar" data-i18n="btn_instalar">📌 Instalar no ambiente de trabalho</button>
     <p class="nota" id="nota-instalar-manual" data-i18n="nota_instalar_manual">Para instalar no ambiente de trabalho: no Chrome/Edge, clica no ícone de instalar (⊕ ou uma seta) do lado direito da barra de endereço.</p>
     <button class="btn-secundario btn-full oculto" id="btn-ver-historico" data-i18n="btn_ver_historico">📋 Ver os meus envios</button>
+    <button class="btn-secundario btn-full oculto" id="btn-ver-documentos" data-i18n="btn_ver_documentos">📄 Os meus documentos</button>
   </section>
 
   <!-- TELA: Histórico (só aparece com um link pessoal -- ver app.js) -->
@@ -347,6 +349,15 @@
     <div class="lista-lote" id="lista-historico"></div>
     <p class="nota oculto" id="historico-vazio" data-i18n="historico_vazio">Ainda não enviaste nenhum ficheiro por este link.</p>
     <button class="btn-secundario btn-full" id="btn-historico-voltar" data-i18n="btn_voltar">« Voltar</button>
+  </section>
+
+  <!-- TELA: Documentos publicados pelo escritório (só aparece com um link
+       pessoal -- ver app.js) -->
+  <section id="tela-documentos" class="tela">
+    <h1 data-i18n="documentos_titulo">Os teus documentos</h1>
+    <div class="lista-lote" id="lista-documentos"></div>
+    <p class="nota oculto" id="documentos-vazio" data-i18n="documentos_vazio">Ainda não há nenhum documento disponível para ti.</p>
+    <button class="btn-secundario btn-full" id="btn-documentos-voltar" data-i18n="btn_voltar">« Voltar</button>
   </section>
 
   <!-- TELA: Lote -->
