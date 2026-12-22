@@ -123,10 +123,18 @@
   .tela.ativa{display:flex;}
 
   /* --- Início --- */
-  #tela-inicio, #tela-concluido{justify-content:center; text-align:center; gap:18px;}
+  #tela-concluido{justify-content:center; text-align:center; gap:18px;}
   #tela-concluido h1{font-size:22px; margin:0 0 6px; font-weight:700;}
   #tela-concluido p{color:var(--muted); font-size:14.5px; line-height:1.5; margin:0;}
   .botoes-concluido{flex-direction:column; padding-top:8px;}
+  /* Já NÃO é justify-content:center (bug real, visto em ecrãs mais
+     baixos, 2026-12-23): conteúdo centrado que não cabe transborda para
+     os DOIS lados, incluindo para CIMA, por cima do cabeçalho/logótipo
+     -- nunca para baixo só, onde o overflow-y:auto do .app conseguia
+     resolver sozinho. Alinhado ao topo + scroll próprio, mesmo padrão
+     de #tela-historico/#tela-documentos, cresce à vontade sem nunca
+     tapar o cabeçalho. */
+  #tela-inicio{text-align:center; gap:18px; padding-top:8px; overflow-y:auto;}
   #tela-inicio h1{font-size:22px; margin:0 0 6px; font-weight:700;}
   #tela-inicio p{color:var(--muted); font-size:14.5px; line-height:1.5; margin:0;}
   .botoes-inicio{
