@@ -238,14 +238,22 @@
   #tela-lote h1{font-size:18px; margin:0; font-weight:700; text-align:center;}
   .lista-lote{display:flex; flex-direction:column; gap:10px;}
 
-  /* --- Histórico / Documentos: só a lista tem scroll, o título e o
-     botão "Voltar" ficam sempre visíveis -- antes o ecrã inteiro é que
-     tinha overflow-y:auto, obrigando a descer até ao fim de listas
-     compridas só para chegar ao "Voltar". Reportado pelo utilizador em
-     uso real, 2026-12-22. */
-  #tela-historico, #tela-documentos{gap:12px; padding-top:16px;}
-  #tela-historico .lista-lote, #tela-documentos .lista-lote{flex:1; min-height:0; overflow-y:auto;}
+  /* --- Histórico / Documentos: o botão "Voltar" fica sempre visível,
+     colado ao fundo do ecrã (sticky) em vez de ter de descer até ao fim
+     de listas compridas -- reportado pelo utilizador em uso real,
+     2026-12-22. Primeira tentativa (dar overflow-y:auto só à lista,
+     tirar do ecrã) não resultou -- o .app já tem o seu próprio
+     overflow-y:auto (rede de segurança para ecrãs baixos, ver acima),
+     que competia com o scroll da lista. position:sticky evita essa
+     disputa por completo: gruda ao contentor que realmente tiver
+     scroll, seja ele qual for. */
+  #tela-historico, #tela-documentos{gap:12px; padding-top:16px; overflow-y:auto;}
   #tela-historico h1, #tela-documentos h1{font-size:18px; margin:0 0 4px; font-weight:700; text-align:center;}
+  #tela-historico .btn-full, #tela-documentos .btn-full{
+    position:sticky; bottom:0; flex-shrink:0; margin-top:auto;
+    background:var(--navy-800); border-top:1px solid var(--navy-700);
+    padding-top:10px; margin-bottom:-2px;
+  }
   .item-historico{
     background:var(--navy-800); border-radius:13px; padding:12px 14px;
     display:flex; flex-direction:column; gap:2px;

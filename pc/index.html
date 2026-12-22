@@ -128,14 +128,19 @@
   #tela-lote h1{font-size:19px; margin:0; font-weight:700; text-align:center;}
   .lista-lote{display:flex; flex-direction:column; gap:10px;}
 
-  /* --- Histórico / Documentos: só a lista tem scroll, o título e o
-     botão "Voltar" ficam sempre visíveis -- antes o ecrã inteiro é que
-     tinha overflow-y:auto, obrigando a descer até ao fim de listas
-     compridas só para chegar ao "Voltar". Reportado pelo utilizador em
-     uso real, 2026-12-22. */
-  #tela-historico, #tela-documentos{gap:14px; padding:18px 0 10px;}
-  #tela-historico .lista-lote, #tela-documentos .lista-lote{flex:1; min-height:0; overflow-y:auto;}
+  /* --- Histórico / Documentos: o botão "Voltar" fica sempre visível,
+     colado ao fundo do ecrã (sticky) -- reportado pelo utilizador em uso
+     real, 2026-12-22. Ver nota igual no ../index.html (mobile): a
+     primeira tentativa (overflow-y:auto só na lista) não resultou por
+     haver um contentor pai com o seu próprio overflow a competir;
+     sticky evita essa disputa por completo. */
+  #tela-historico, #tela-documentos{gap:14px; padding:18px 0 10px; overflow-y:auto;}
   #tela-historico h1, #tela-documentos h1{font-size:19px; margin:0 0 4px; font-weight:700; text-align:center;}
+  #tela-historico .btn-full, #tela-documentos .btn-full{
+    position:sticky; bottom:0; flex-shrink:0; margin-top:auto;
+    background:var(--navy-800); border-top:1px solid var(--navy-700);
+    padding-top:10px; margin-bottom:-2px;
+  }
   .item-historico{
     background:var(--navy-800); border-radius:13px; padding:12px 14px;
     display:flex; flex-direction:column; gap:2px;
